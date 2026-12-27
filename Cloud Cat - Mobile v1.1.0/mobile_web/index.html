@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5e5eb">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Cloud Cat ♡</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icon.png">
+<link rel="icon" href="/icon.png">
+<link rel="stylesheet" href="/app.css">
+<script src="/app.js" defer></script>
+</head>
+<body>
+<header>
+  <div class="brand"><img src="/icon.png" alt=""><div><h1>Cloud Cat <span>♡</span></h1><div id="connection" class="connection">Connect to your PC</div></div></div>
+  <div class="header-actions"><button id="settings-open" class="subtle" hidden>Settings</button><button id="unpair" class="subtle" hidden>Unpair</button></div>
+</header>
+<section id="pair" class="pair card">
+  <h2>Pair with Cloud Cat</h2>
+  <p>Pair once using the new-device code in desktop Settings. This device will stay paired across restarts.</p>
+  <form id="pair-form">
+    <label for="code">Pairing code</label>
+    <input id="code" type="password" autocomplete="off" autocapitalize="characters" spellcheck="false" required maxlength="24" placeholder="16-character code">
+    <button type="submit" class="primary">Connect</button>
+  </form>
+  <p id="pair-error" role="alert"></p>
+</section>
+<main id="app" hidden>
+  <section class="info card">
+    <div class="status-line"><span id="state" role="status">Connecting…</span><span class="speed" id="speed"></span></div>
+    <div class="model" id="model"></div>
+    <div class="project" id="project"></div>
+    <div class="meter-line"><span id="context">Context unavailable</span><span id="percent"></span></div>
+    <div class="meter"><div id="fill"></div></div>
+    <div class="session"><label class="loop"><input type="checkbox" id="loop"> Continuous Loop</label><span id="sim"></span></div>
+    <div class="memory-tools" aria-label="Context and bookmark controls">
+      <button id="bookmark" disabled>Bookmark</button>
+      <button id="revert" class="interrupt" disabled hidden>Revert bookmark</button>
+      <button id="release-bookmark" disabled hidden>Release</button>
+      <button id="new-session" class="danger" disabled>New session</button>
+    </div>
+    <div id="memory-hint" class="memory-hint" role="status" hidden></div>
+  </section>
+  <section id="chat" class="chat card" aria-label="Shared conversation" tabindex="0"></section>
+  <button id="latest" class="latest" hidden>↓ Latest</button>
+  <section id="rating" class="rating card" hidden>
+    <strong>SIM ♡ How did it go?</strong>
+    <div class="rating-buttons" id="rating-buttons">
+      <button data-rating="4">Perfect</button><button data-rating="3">Almost</button><button data-rating="2">Broken</button><button data-rating="1">Didn't run</button>
+    </div>
+    <input id="note" placeholder="Optional note" maxlength="2000">
+    <div class="rating-actions"><button id="rate" class="primary" disabled>Save rating</button><button id="skip">Skip</button></div>
+  </section>
+  <div class="composer card">
+    <div id="notice" role="status"></div>
+    <label for="message" id="message-label">Your message ♡</label>
+    <textarea id="message" rows="2" placeholder="Message Cloud Cat…" maxlength="32000"></textarea>
+    <div class="actions"><button id="stop" class="danger" disabled>Stop</button><button id="interrupt" class="interrupt" disabled>Interrupt &amp; resume</button><button id="send" class="primary" disabled>Send ♡</button></div>
+  </div>
+</main>
+<section id="settings-page" class="settings-page" hidden aria-label="Shared settings">
+  <div class="settings-head">
+    <div><h2>Settings ♡</h2><p>Shared with your desktop.</p></div>
+    <button id="settings-reload" class="subtle">Reload from PC</button>
+  </div>
+  <div id="settings-scroll" class="settings-scroll">
+    <form id="settings-form" novalidate>
+      <fieldset id="settings-fields" disabled>
+        <section class="settings-card card">
+          <h3>Ollama server</h3>
+          <label for="s-ollama_host">Server URL</label>
+          <input id="s-ollama_host" name="ollama_host" type="url" autocapitalize="none" spellcheck="false" required maxlength="2048" placeholder="http://localhost:11434">
+          <p class="settings-subtle" id="effective-host"></p>
+          <p class="settings-warning" id="host-warning" hidden>Changing the server sends future prompts and project content to the new endpoint.</p>
+          <label for="s-model">Model</label>
+          <input id="s-model" name="model" type="text" autocapitalize="none" spellcheck="false" required maxlength="512">
+        </section>
+        <section class="settings-card card">
+          <h3>Model parameters</h3>
+          <div class="settings-grid">
+            <label>Context (num_ctx)<input name="num_ctx" type="number" min="1" max="2147483647" step="1" required inputmode="numeric"></label>
+            <label>Max output (-1 unlimited)<input name="num_predict" type="number" min="-2" max="2147483647" step="1" required inputmode="numeric"></label>
+            <label>Temperature<input name="temperature" type="number" min="0" step="any" required inputmode="decimal"></label>
+            <label>Top P<input name="top_p" type="number" min="0" max="1" step="any" required inputmode="decimal"></label>
+            <label>Repeat penalty<input name="repeat_penalty" type="number" min="0.000001" step="any" required inputmode="decimal"></label>
+          </div>
+          <p class="settings-warning" id="context-warning" hidden>New context limit is below the current usage. Consider New Session first to avoid context overflow.</p>
+          <label class="settings-toggle"><span>Show thinking stream</span><input name="show_thinking" type="checkbox"></label>
+          <label class="settings-toggle"><span>Continuous Loop Mode</span><input name="continuous_loop_mode" type="checkbox"></label>
+        </section>
+        <section class="settings-card card">
+          <h3>System prompt</h3>
+          <label for="s-system_prompt">Instructions</label>
+          <textarea id="s-system_prompt" name="system_prompt" rows="8" maxlength="32000"></textarea>
+        </section>
+        <section class="settings-card card">
+          <h3>SIM memory</h3>
+          <label class="settings-toggle"><span>SIM lessons &amp; ratings</span><input name="sim_enabled" type="checkbox"></label>
+          <div class="settings-grid">
+            <label>Retrospective tokens<input name="sim_retrospective_tokens" type="number" min="1" max="2147483647" step="1" required inputmode="numeric"></label>
+            <label>Max injected lessons<input name="sim_max_injected_lessons" type="number" min="1" max="2147483647" step="1" required inputmode="numeric"></label>
+            <label>Max lesson chars<input name="sim_max_injected_chars" type="number" min="200" max="2147483647" step="1" required inputmode="numeric"></label>
+          </div>
+        </section>
+        <section class="settings-card card">
+          <h3>Appearance</h3>
+          <label class="settings-toggle"><span>Night mode</span><input name="night_mode" type="checkbox"></label>
+        </section>
+      </fieldset>
+      <section class="settings-card card">
+        <h3>Mobile access</h3>
+        <p id="paired-info" class="settings-subtle">Paired devices unavailable.</p>
+        <p class="settings-subtle">Manage the listener and reset all pairings from the PC. Use Unpair to revoke this device.</p>
+      </section>
+    </form>
+  </div>
+  <div class="settings-footer card">
+    <p id="settings-error" role="status"></p>
+    <p id="settings-blocked" class="settings-subtle" hidden></p>
+    <div class="settings-buttons"><button id="settings-back">Back to chat</button><button id="settings-save" class="primary" disabled>Save &amp; Done</button></div>
+  </div>
+</section>
+</body>
+</html>
